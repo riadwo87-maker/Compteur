@@ -38,6 +38,7 @@ public final class MainActivity extends Activity {
         } else {
             updatePermissionState();
         }
+        BrightnessTileService.refresh(this);
     }
 
     private void updatePermissionState() {
