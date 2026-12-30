@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Diagnostic téléphone</string>
+    <string name="title">Diagnostic du téléphone</string>
+    <string name="instructions">Scan en lecture seule : aucune modification du smartphone.</string>
+    <string name="scan_status_ready">Prêt.</string>
+    <string name="root_unknown">Root : non vérifié</string>
+    <string name="scan">Lancer le scan</string>
+    <string name="export">Exporter le rapport</string>
+    <string name="report_empty">Lance le scan pour voir l’état du téléphone.</string>
+</resources>
