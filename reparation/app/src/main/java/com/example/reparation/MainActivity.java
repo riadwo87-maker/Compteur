@@ -4,13 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -50,84 +47,30 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
 
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        int padding = dp(16);
-        content.setPadding(padding, padding, padding, padding);
+        summaryView = findViewById(R.id.summaryView);
+        rootView = findViewById(R.id.rootView);
+        statusView = findViewById(R.id.statusView);
+        refreshButton = findViewById(R.id.refreshButton);
+        selectButton = findViewById(R.id.selectButton);
+        enableButton = findViewById(R.id.enableButton);
+        defaultButton = findViewById(R.id.defaultButton);
+        disabledPackagesButton = findViewById(R.id.disabledPackagesButton);
+        rootButton = findViewById(R.id.rootButton);
+        listView = findViewById(R.id.listView);
 
-        TextView title = new TextView(this);
-        title.setText("Réparation des composants");
-        title.setTextSize(20);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        content.addView(title);
-
-        TextView instructions = new TextView(this);
-        instructions.setText("Coche les éléments, autorise root, puis choisis une action.");
-        content.addView(instructions);
-
-        summaryView = new TextView(this);
-        summaryView.setText("Chargement...");
-        content.addView(summaryView);
-
-        rootView = new TextView(this);
-        rootView.setText("Root : non vérifié");
-        content.addView(rootView);
-
-        rootButton = new Button(this);
-        rootButton.setText("Autoriser root");
-        rootButton.setOnClickListener(v -> requestRoot());
-        content.addView(rootButton);
-
-        LinearLayout firstButtons = new LinearLayout(this);
-        firstButtons.setOrientation(LinearLayout.HORIZONTAL);
-        refreshButton = new Button(this);
-        refreshButton.setText("Actualiser");
         refreshButton.setOnClickListener(v -> refreshData("États actualisés."));
-        firstButtons.addView(refreshButton, buttonLayout());
-
-        selectButton = new Button(this);
-        selectButton.setText("Tout cocher");
         selectButton.setOnClickListener(v -> toggleSelectAll());
-        firstButtons.addView(selectButton, buttonLayout());
-        content.addView(firstButtons);
-
-        LinearLayout secondButtons = new LinearLayout(this);
-        secondButtons.setOrientation(LinearLayout.HORIZONTAL);
-        enableButton = new Button(this);
-        enableButton.setText("Activer les cochés");
         enableButton.setOnClickListener(v -> confirmComponentAction(false));
-        secondButtons.addView(enableButton, buttonLayout());
-
-        defaultButton = new Button(this);
-        defaultButton.setText("Rendre par défaut");
         defaultButton.setOnClickListener(v -> confirmComponentAction(true));
-        secondButtons.addView(defaultButton, buttonLayout());
-        content.addView(secondButtons);
-
-        disabledPackagesButton = new Button(this);
-        disabledPackagesButton.setText("Applications désactivées");
         disabledPackagesButton.setOnClickListener(v -> showDisabledPackages());
-        content.addView(disabledPackagesButton);
-
-        statusView = new TextView(this);
-        statusView.setText("La liste se charge sans root.");
-        statusView.setMaxLines(4);
-        content.addView(statusView);
-
-        listView = new ListView(this);
-        listView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        content.addView(listView);
-        setContentView(content);
+        rootButton.setOnClickListener(v -> requestRoot());
 
         adapter = new ComponentAdapter(this, items);
         adapter.setOnSelectionChangedListener(this::updateSummary);
         listView.setAdapter(adapter);
         refreshData("Prêt.");
-    }
-
-    private LinearLayout.LayoutParams buttonLayout() {
-        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
     }
 
     private List<ComponentItem> loadItems() throws Exception {
@@ -478,10 +421,6 @@ public class MainActivity extends Activity {
         disabledPackagesButton.setEnabled(!value);
         rootButton.setEnabled(!value);
         listView.setEnabled(!value);
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override

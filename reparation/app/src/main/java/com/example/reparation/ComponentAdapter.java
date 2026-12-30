@@ -1,12 +1,11 @@
 package com.example.reparation;
 
 import android.content.Context;
-import android.graphics.Typeface;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.CheckBox;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
@@ -44,29 +43,12 @@ public final class ComponentAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         RowHolder holder;
         if (convertView == null) {
-            LinearLayout row = new LinearLayout(context);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            int padding = dp(8);
-            row.setPadding(padding, padding, padding, padding);
-
-            CheckBox checkBox = new CheckBox(context);
-            LinearLayout texts = new LinearLayout(context);
-            texts.setOrientation(LinearLayout.VERTICAL);
-
-            TextView packageView = new TextView(context);
-            packageView.setTextSize(14);
-            packageView.setTypeface(Typeface.DEFAULT_BOLD);
-            TextView detailsView = new TextView(context);
-            detailsView.setTextSize(12);
-
-            texts.addView(packageView);
-            texts.addView(detailsView);
-            row.addView(checkBox);
-            row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-            holder = new RowHolder(checkBox, packageView, detailsView);
-            row.setTag(holder);
-            convertView = row;
+            convertView = LayoutInflater.from(context).inflate(R.layout.item_component, parent, false);
+            holder = new RowHolder(
+                    convertView.findViewById(R.id.componentCheckBox),
+                    convertView.findViewById(R.id.packageView),
+                    convertView.findViewById(R.id.detailsView));
+            convertView.setTag(holder);
         } else {
             holder = (RowHolder) convertView.getTag();
         }
@@ -95,10 +77,6 @@ public final class ComponentAdapter extends BaseAdapter {
         if (selectionChangedListener != null) {
             selectionChangedListener.onSelectionChanged();
         }
-    }
-
-    private int dp(int value) {
-        return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
     public interface OnSelectionChangedListener {

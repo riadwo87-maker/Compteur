@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Réparation</string>
+    <string name="title">Réparation des composants</string>
+    <string name="instructions">Coche les éléments, autorise root, puis choisis une action.</string>
+    <string name="loading_summary">Chargement des états...</string>
+    <string name="loading">La liste se charge sans root.</string>
+    <string name="root_unknown">Root : non vérifié</string>
+    <string name="authorize_root">Autoriser root</string>
+    <string name="refresh">Actualiser</string>
+    <string name="select_all">Tout cocher</string>
+    <string name="enable_selected">Activer les cochés</string>
+    <string name="make_default">Rendre par défaut</string>
+    <string name="disabled_packages">Applications désactivées</string>
 </resources>
