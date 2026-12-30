@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="ai.mistral.chat" />
+        <package android:name="ai.perplexity.app.android" />
+        <package android:name="am.radiogr" />
+        <package android:name="anddea.youtube" />
+        <package android:name="app.morphe.android.apps.youtube.music" />
+        <package android:name="app.morphe.manager" />
+        <package android:name="app.nectarlink" />
+        <package android:name="app.rvx.android.youtube" />
+        <package android:name="ar.com.thinkmobile.ezturnscast" />
+        <package android:name="ch.protonvpn.android" />
+        <package android:name="com.Relmtech.Remote" />
+        <package android:name="com.alpha.lte4g" />
+        <package android:name="com.amazon.dee.app" />
+        <package android:name="com.anthropic.claude" />
+        <package android:name="com.apkmirror.helper.prod" />
+        <package android:name="com.appdesign.formulairedz" />
+        <package android:name="com.appslab.nothing.widgetspro" />
+        <package android:name="com.arjanvlek.oxygenupdater" />
+        <package android:name="com.asrumon.telephoto" />
+        <package android:name="com.aurora.store" />
+        <package android:name="com.autonavi.minimap" />
+        <package android:name="com.b_lam.resplash" />
+        <package android:name="com.canva.editor" />
+        <package android:name="com.cdev.spotify_downloader" />
+        <package android:name="com.dealabs.apps.android" />
+        <package android:name="com.deku.watcher" />
+        <package android:name="com.discord" />
+        <package android:name="com.doros4u.EmployerDz" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.fluffy3d.iconpack" />
+        <package android:name="com.frandroid.app" />
+        <package android:name="com.gameloft.android.ANMP.GloftA8HM" />
+        <package android:name="com.genraltvpro.app" />
+        <package android:name="com.gianlu.aria2app" />
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.google.android.keep" />
+        <package android:name="com.google.android.safetycore" />
+        <package android:name="com.google.android.verifier" />
+        <package android:name="com.heytap.music" />
+        <package android:name="com.heytap.pictorial" />
+        <package android:name="com.huawei.maps.app" />
+        <package android:name="com.hztscctv.google.android" />
+        <package android:name="com.incibeauty" />
+        <package android:name="com.infomaniak.swisstransfer" />
+        <package android:name="com.ismartcoding.plain" />
+        <package android:name="com.ivor.ivormusic" />
+        <package android:name="com.j.m3play" />
+        <package android:name="com.jndapp.anime.depth.live.wallpaper" />
+        <package android:name="com.jndapp.depth.live.wallpaper" />
+        <package android:name="com.jndapp.nothing.widgets.pack" />
+        <package android:name="com.kanout.mawaqit" />
+        <package android:name="com.lagradost.cloudstream3" />
+        <package android:name="com.ledremote.led_remote" />
+        <package android:name="com.lstapps.musicwidgetandroid12" />
+        <package android:name="com.magiconnect.tcast" />
+        <package android:name="com.microsoft.office.officehubrow" />
+        <package android:name="com.mtv.sai" />
+        <package android:name="com.myfitnesspal.android" />
+        <package android:name="com.myinsta.android" />
+        <package android:name="com.nearme.gamecenter" />
+        <package android:name="com.nichind.comine" />
+        <package android:name="com.oneplus.backuprestore" />
+        <package android:name="com.oneplus.brickmode" />
+        <package android:name="com.oneplus.mall" />
+        <package android:name="com.oneplus.note" />
+        <package android:name="com.oplus.riderMode" />
+        <package android:name="com.pockethost" />
+        <package android:name="com.psiphon3.subscription" />
+        <package android:name="com.re.mibandmaps" />
+        <package android:name="com.rhmsoft.edit" />
+        <package android:name="com.riad.ee" />
+        <package android:name="com.shazam.android" />
+        <package android:name="com.simonedev.wpv" />
+        <package android:name="com.skeler.scanely" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.stash.app" />
+        <package android:name="com.suvojeet.suvmusic" />
+        <package android:name="com.teslacoilsw.launcher" />
+        <package android:name="com.w2a.be52" />
+        <package android:name="com.w2a.fiwa" />
+        <package android:name="com.w2a.t7km" />
+        <package android:name="com.wadiget" />
+        <package android:name="com.wallpaperscraft.wallpaper" />
+        <package android:name="com.waypoint.app" />
+        <package android:name="com.webtoapp" />
+        <package android:name="com.xsquarestudio.forcelte" />
+        <package android:name="com.ysxlite.cam" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="dev.davidv.translator" />
+        <package android:name="dev.rokitskiy.gtr2_watchface" />
+        <package android:name="dz.radioalgerie.algerian_radio" />
+        <package android:name="flar2.devcheck" />
+        <package android:name="fr.playsoft.teleloisirs" />
+        <package android:name="geektech.technewsapp" />
+        <package android:name="invoice.invoicemaker.estimatemaker.billingapp" />
+        <package android:name="io.github.wifi_password_manager" />
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="net.oneplus.forums" />
+        <package android:name="net.xblacky.wallx" />
+        <package android:name="network.loki.messenger" />
+        <package android:name="org.drive_hunter" />
+        <package android:name="org.kde.kdeconnect_tp" />
+        <package android:name="org.localsend.localsend_app" />
+        <package android:name="photoeditor.photoretouch.removeobjects.retouch" />
+        <package android:name="qrcodegenerator.qrcreator.qrmaker.createqrcode" />
+        <package android:name="qrcodegenerator.qrcreator.qrmaker.createqrcode.pro" />
+        <package android:name="uz.unnarsx.cherrygram" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.action.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
