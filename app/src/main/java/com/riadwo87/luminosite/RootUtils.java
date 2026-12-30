@@ -3,6 +3,8 @@ package com.riadwo87.luminosite;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 public final class RootUtils {
@@ -63,6 +65,47 @@ public final class RootUtils {
             Thread.currentThread().interrupt();
             return null;
         }
+    }
+
+    public static Long parseServiceCallInt(String output) {
+        List<String> values = extractHexWords(output);
+        if (values.isEmpty()) {
+            return null;
+        }
+        return Long.parseLong(values.get(values.size() - 1), 16);
+    }
+
+    public static Long parseServiceCallLong(String output) {
+        List<String> values = extractHexWords(output);
+        if (values.isEmpty()) {
+            return null;
+        }
+        if (values.size() == 1) {
+            return Long.parseLong(values.get(0), 16);
+        }
+        long low = Long.parseLong(values.get(values.size() - 2), 16);
+        long high = Long.parseLong(values.get(values.size() - 1), 16);
+        return (high << 32) | low;
+    }
+
+    private static List<String> extractHexWords(String output) {
+        List<String> values = new ArrayList<>();
+        if (output == null) {
+            return values;
+        }
+        for (String part : output.split("\\s+")) {
+            String cleaned = part;
+            if (cleaned.startsWith("0x")) {
+                cleaned = cleaned.substring(2);
+            }
+            if (cleaned.endsWith(":")) {
+                cleaned = cleaned.substring(0, cleaned.length() - 1);
+            }
+            if (cleaned.matches("[0-9a-fA-F]{8}")) {
+                values.add(cleaned);
+            }
+        }
+        return values;
     }
 
     private static Process start(String command) throws IOException {

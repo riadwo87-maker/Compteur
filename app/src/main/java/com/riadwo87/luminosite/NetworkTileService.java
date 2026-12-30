@@ -12,6 +12,8 @@ import android.widget.Toast;
 public final class NetworkTileService extends TileService {
     private static final String PREFS_NAME = "network_tile";
     private static final String KEY_LABEL = "label";
+    private static final String GET_BITMASK_COMMAND = "service call phone 88 i32 0";
+    private static final String SET_ALLOWED_COMMAND = "service call phone 107 i32 0 i32 0 i64 ";
     private boolean changeInProgress;
 
     @Override
@@ -25,21 +27,28 @@ public final class NetworkTileService extends TileService {
                 ? getString(R.string.network_4g)
                 : getString(R.string.network_5g);
         boolean enable5g = target.equals(getString(R.string.network_5g));
-        long mask = enable5g ? 840583L : 316295L;
-        String value = enable5g ? "22" : "9";
         changeInProgress = true;
         new Thread(() -> {
-            RootUtils.execute("service call phone 108 i32 0 i32 0 i64 " + mask);
-            RootUtils.execute("settings put global preferred_network_mode " + value);
-            RootUtils.execute("settings put global preferred_network_mode1 " + value);
-            boolean interrupted = false;
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException exception) {
-                interrupted = true;
-                Thread.currentThread().interrupt();
+            boolean success = false;
+            Long currentMask = getAllowedMask();
+            if (currentMask != null) {
+                long newMask = enable5g
+                        ? currentMask | TelephonyManager.NETWORK_TYPE_BITMASK_NR
+                        : currentMask & ~TelephonyManager.NETWORK_TYPE_BITMASK_NR;
+                newMask |= TelephonyManager.NETWORK_TYPE_BITMASK_LTE;
+                success = RootUtils.execute(SET_ALLOWED_COMMAND + newMask);
+                if (success) {
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                    }
+                    Long updatedMask = getAllowedMask();
+                    success = updatedMask != null
+                            && hasNr(updatedMask, enable5g)
+                            && isNetworkApplied(enable5g);
+                }
             }
-            boolean success = !interrupted && isNetworkType(target);
             boolean finalSuccess = success;
             new Handler(Looper.getMainLooper()).post(() -> {
                 changeInProgress = false;
@@ -108,20 +117,27 @@ public final class NetworkTileService extends TileService {
         }
     }
 
-    private boolean isNetworkType(String target) {
+    private Long getAllowedMask() {
+        return RootUtils.parseServiceCallInt(RootUtils.getOutput(GET_BITMASK_COMMAND));
+    }
+
+    private boolean hasNr(long mask, boolean enable5g) {
+        boolean hasNr = (mask & TelephonyManager.NETWORK_TYPE_BITMASK_NR) != 0;
+        return enable5g ? hasNr : !hasNr;
+    }
+
+    private boolean isNetworkApplied(boolean enable5g) {
         try {
             TelephonyManager manager = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
             int type = manager.getDataNetworkType();
-            if (target.equals(getString(R.string.network_5g))) {
+            if (enable5g) {
                 return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                         && type == TelephonyManager.NETWORK_TYPE_NR;
             }
             return type == TelephonyManager.NETWORK_TYPE_LTE;
         } catch (SecurityException exception) {
-            String expected = target.equals(getString(R.string.network_5g)) ? "22" : "9";
-            String global = RootUtils.getOutput("settings get global preferred_network_mode");
-            String global1 = RootUtils.getOutput("settings get global preferred_network_mode1");
-            return expected.equals(global) || expected.equals(global1);
+            Long mask = getAllowedMask();
+            return mask != null && hasNr(mask, enable5g);
         }
     }
 }
