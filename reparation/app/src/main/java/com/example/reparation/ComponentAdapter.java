@@ -14,10 +14,15 @@ import java.util.List;
 public final class ComponentAdapter extends BaseAdapter {
     private final Context context;
     private final List<ComponentItem> items;
+    private OnSelectionChangedListener selectionChangedListener;
 
     public ComponentAdapter(Context context, List<ComponentItem> items) {
         this.context = context;
         this.items = items;
+    }
+
+    public void setOnSelectionChangedListener(OnSelectionChangedListener listener) {
+        selectionChangedListener = listener;
     }
 
     @Override
@@ -69,7 +74,15 @@ public final class ComponentAdapter extends BaseAdapter {
         ComponentItem item = items.get(position);
         holder.checkBox.setOnCheckedChangeListener(null);
         holder.checkBox.setChecked(item.selected);
-        holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> item.selected = isChecked);
+        holder.checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            item.selected = isChecked;
+            notifySelectionChanged();
+        });
+        convertView.setOnClickListener(v -> {
+            item.selected = !item.selected;
+            holder.checkBox.setChecked(item.selected);
+            notifySelectionChanged();
+        });
         holder.packageView.setText(item.packageName);
 
         String componentState = item.error == null ? RootCommands.stateName(item.componentState) : item.error;
@@ -78,8 +91,18 @@ public final class ComponentAdapter extends BaseAdapter {
         return convertView;
     }
 
+    private void notifySelectionChanged() {
+        if (selectionChangedListener != null) {
+            selectionChangedListener.onSelectionChanged();
+        }
+    }
+
     private int dp(int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    public interface OnSelectionChangedListener {
+        void onSelectionChanged();
     }
 
     private static final class RowHolder {

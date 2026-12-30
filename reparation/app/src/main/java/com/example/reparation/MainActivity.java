@@ -43,7 +43,9 @@ public class MainActivity extends Activity {
     private Button enableButton;
     private Button defaultButton;
     private Button disabledPackagesButton;
+    private Button rootButton;
     private boolean running;
+    private boolean rootAuthorized;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,13 +62,22 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.DEFAULT_BOLD);
         content.addView(title);
 
+        TextView instructions = new TextView(this);
+        instructions.setText("Coche les éléments, autorise root, puis choisis une action.");
+        content.addView(instructions);
+
         summaryView = new TextView(this);
         summaryView.setText("Chargement...");
         content.addView(summaryView);
 
         rootView = new TextView(this);
-        rootView.setText("Root : vérification...");
+        rootView.setText("Root : non vérifié");
         content.addView(rootView);
+
+        rootButton = new Button(this);
+        rootButton.setText("Autoriser root");
+        rootButton.setOnClickListener(v -> requestRoot());
+        content.addView(rootButton);
 
         LinearLayout firstButtons = new LinearLayout(this);
         firstButtons.setOrientation(LinearLayout.HORIZONTAL);
@@ -76,7 +87,7 @@ public class MainActivity extends Activity {
         firstButtons.addView(refreshButton, buttonLayout());
 
         selectButton = new Button(this);
-        selectButton.setText("Tout sélectionner");
+        selectButton.setText("Tout cocher");
         selectButton.setOnClickListener(v -> toggleSelectAll());
         firstButtons.addView(selectButton, buttonLayout());
         content.addView(firstButtons);
@@ -84,12 +95,12 @@ public class MainActivity extends Activity {
         LinearLayout secondButtons = new LinearLayout(this);
         secondButtons.setOrientation(LinearLayout.HORIZONTAL);
         enableButton = new Button(this);
-        enableButton.setText("Activer");
+        enableButton.setText("Activer les cochés");
         enableButton.setOnClickListener(v -> confirmComponentAction(false));
         secondButtons.addView(enableButton, buttonLayout());
 
         defaultButton = new Button(this);
-        defaultButton.setText("État par défaut");
+        defaultButton.setText("Rendre par défaut");
         defaultButton.setOnClickListener(v -> confirmComponentAction(true));
         secondButtons.addView(defaultButton, buttonLayout());
         content.addView(secondButtons);
@@ -100,7 +111,7 @@ public class MainActivity extends Activity {
         content.addView(disabledPackagesButton);
 
         statusView = new TextView(this);
-        statusView.setText("Prêt.");
+        statusView.setText("La liste se charge sans root.");
         statusView.setMaxLines(4);
         content.addView(statusView);
 
@@ -110,6 +121,7 @@ public class MainActivity extends Activity {
         setContentView(content);
 
         adapter = new ComponentAdapter(this, items);
+        adapter.setOnSelectionChangedListener(this::updateSummary);
         listView.setAdapter(adapter);
         refreshData("Prêt.");
     }
@@ -143,10 +155,6 @@ public class MainActivity extends Activity {
         setRunning(true);
         statusView.setText("Lecture des états...");
         executor.execute(() -> {
-            RootCommands.Result rootResult = RootCommands.checkRoot();
-            RootCommands.Result disabledResult = rootResult.success
-                    ? RootCommands.listDisabledPackages()
-                    : new RootCommands.Result(false, "Root indisponible");
             List<ComponentItem> loaded = new ArrayList<>();
             Map<String, Integer> disabledStates = new HashMap<>();
             List<String> disabled = new ArrayList<>();
@@ -155,38 +163,24 @@ public class MainActivity extends Activity {
             try {
                 loaded = loadItems();
                 PackageManager packageManager = getPackageManager();
-
-                if (disabledResult.success) {
-                    for (String line : disabledResult.output.split("\\n")) {
-                        line = line.trim();
-                        if (!line.startsWith("package:")) {
-                            continue;
-                        }
-                        String packageName = line.substring("package:".length()).trim();
-                        if (packageName.contains("/") || !RootCommands.isValidTarget(packageName)) {
-                            continue;
-                        }
-                        int state = RootCommands.STATE_DISABLED;
-                        try {
-                            state = packageManager.getApplicationEnabledSetting(packageName);
-                        } catch (Exception ignored) {
-                        }
-                        disabled.add(packageName);
-                        disabledStates.put(packageName, state);
-                    }
-                } else {
-                    error = "Applications désactivées : " + disabledResult.output;
-                }
-
                 for (ComponentItem item : loaded) {
                     try {
                         item.applicationState = packageManager.getApplicationEnabledSetting(item.packageName);
+                    } catch (Exception e) {
+                        item.error = e.getMessage();
+                    }
+                    try {
                         item.componentState = packageManager.getComponentEnabledSetting(
                                 new ComponentName(item.packageName, item.className));
                     } catch (Exception e) {
                         item.error = e instanceof PackageManager.NameNotFoundException
                                 ? "Paquet ou composant introuvable"
                                 : e.getMessage();
+                    }
+                    if (RootCommands.isDisabled(item.applicationState)
+                            && !disabledStates.containsKey(item.packageName)) {
+                        disabled.add(item.packageName);
+                        disabledStates.put(item.packageName, item.applicationState);
                     }
                 }
                 Collections.sort(disabled);
@@ -198,7 +192,6 @@ public class MainActivity extends Activity {
             final Map<String, Integer> finalDisabledStates = disabledStates;
             final List<String> finalDisabled = disabled;
             final String finalError = error;
-            final RootCommands.Result finalRoot = rootResult;
             mainHandler.post(() -> {
                 items.clear();
                 items.addAll(finalLoaded);
@@ -207,12 +200,80 @@ public class MainActivity extends Activity {
                 disabledPackages.clear();
                 disabledPackages.addAll(finalDisabled);
                 adapter.notifyDataSetChanged();
-                rootView.setText(finalRoot.success
-                        ? "Root : disponible"
-                        : "Root : indisponible. Autorise su si demandé.");
                 updateSummary();
                 setRunning(false);
                 statusView.setText(finalError == null ? finalMessage : finalError);
+            });
+        });
+    }
+
+    private void requestRoot() {
+        rootButton.setEnabled(false);
+        statusView.setText("Autorisation root...");
+        executor.execute(() -> {
+            RootCommands.Result root;
+            try {
+                root = RootCommands.checkRoot();
+            } catch (Exception e) {
+                root = new RootCommands.Result(false, e.getMessage());
+            }
+            final boolean authorized = root.success;
+            Map<String, Integer> disabledStates = new HashMap<>();
+            List<String> disabled = new ArrayList<>();
+            String error = null;
+
+            if (authorized) {
+                try {
+                    RootCommands.Result disabledResult = RootCommands.listDisabledPackages();
+                    if (disabledResult.success) {
+                        PackageManager packageManager = getPackageManager();
+                        for (String line : disabledResult.output.split("\\n")) {
+                            line = line.trim();
+                            if (!line.startsWith("package:")) {
+                                continue;
+                            }
+                            String packageName = line.substring("package:".length()).trim();
+                            if (packageName.contains("/") || !RootCommands.isValidTarget(packageName)) {
+                                continue;
+                            }
+                            int state = RootCommands.STATE_DISABLED;
+                            try {
+                                state = packageManager.getApplicationEnabledSetting(packageName);
+                            } catch (Exception ignored) {
+                            }
+                            disabled.add(packageName);
+                            disabledStates.put(packageName, state);
+                        }
+                        Collections.sort(disabled);
+                    } else {
+                        error = disabledResult.output;
+                    }
+                } catch (Exception e) {
+                    error = e.getMessage();
+                }
+            }
+
+            final Map<String, Integer> finalDisabledStates = disabledStates;
+            final List<String> finalDisabled = disabled;
+            final String finalError = error;
+            final RootCommands.Result finalRoot = root;
+            mainHandler.post(() -> {
+                rootAuthorized = authorized;
+                rootView.setText(authorized ? "Root : autorisé" : "Root : non autorisé");
+                rootButton.setEnabled(!running);
+                if (authorized) {
+                    disabledPackageStates.clear();
+                    disabledPackageStates.putAll(finalDisabledStates);
+                    disabledPackages.clear();
+                    disabledPackages.addAll(finalDisabled);
+                    adapter.notifyDataSetChanged();
+                    updateSummary();
+                    statusView.setText(finalError == null
+                            ? "Root autorisé. Paquets désactivés actualisés."
+                            : "Root autorisé, mais lecture des paquets impossible : " + finalError);
+                } else {
+                    statusView.setText("Autorisation root refusée ou indisponible : " + finalRoot.output);
+                }
             });
         });
     }
@@ -228,7 +289,7 @@ public class MainActivity extends Activity {
                 disabled++;
             }
         }
-        summaryView.setText(items.size() + " composants | " + selected + " sélectionnés | "
+        summaryView.setText(items.size() + " composants | " + selected + " cochés | "
                 + disabled + " désactivés | " + disabledPackages.size() + " paquets désactivés");
         disabledPackagesButton.setText("Applications désactivées (" + disabledPackages.size() + ")");
     }
@@ -256,11 +317,16 @@ public class MainActivity extends Activity {
             }
         }
         if (count == 0) {
-            Toast.makeText(this, "Sélectionne au moins un composant.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Coche au moins un élément.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!rootAuthorized) {
+            Toast.makeText(this, "Touche d’abord « Autoriser root ».", Toast.LENGTH_LONG).show();
+            requestRoot();
             return;
         }
         new AlertDialog.Builder(this)
-                .setTitle(defaultState ? "Remettre à l’état par défaut" : "Activer les composants")
+                .setTitle(defaultState ? "Rendre fonctionnels par défaut" : "Activer les éléments cochés")
                 .setMessage("Cette action modifiera " + count + " composant(s). Une sauvegarde sera créée avant la modification. Continuer ?")
                 .setNegativeButton("Annuler", null)
                 .setPositiveButton("Continuer", (dialog, which) -> runComponentAction(defaultState))
@@ -269,11 +335,13 @@ public class MainActivity extends Activity {
 
     private void runComponentAction(boolean defaultState) {
         setRunning(true);
-        statusView.setText("Vérification root...");
+        statusView.setText("Modification des composants...");
         executor.execute(() -> {
             RootCommands.Result root = RootCommands.checkRoot();
             if (!root.success) {
                 mainHandler.post(() -> {
+                    rootAuthorized = false;
+                    rootView.setText("Root : non autorisé");
                     setRunning(false);
                     statusView.setText("Root indisponible : " + root.output);
                 });
@@ -318,7 +386,7 @@ public class MainActivity extends Activity {
 
     private void showDisabledPackages() {
         if (disabledPackages.isEmpty()) {
-            Toast.makeText(this, "Aucun paquet désactivé détecté.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Aucun paquet désactivé détecté. Autorise root pour la liste complète.", Toast.LENGTH_LONG).show();
             return;
         }
         final boolean[] checked = new boolean[disabledPackages.size()];
@@ -342,6 +410,11 @@ public class MainActivity extends Activity {
     }
 
     private void confirmPackageAction(List<String> packages) {
+        if (!rootAuthorized) {
+            Toast.makeText(this, "Touche d’abord « Autoriser root ».", Toast.LENGTH_LONG).show();
+            requestRoot();
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle("Activer les applications")
                 .setMessage(packages.size() + " paquet(s) vont être activés. Une sauvegarde sera créée avant la modification. Continuer ?")
@@ -352,11 +425,13 @@ public class MainActivity extends Activity {
 
     private void runPackageAction(List<String> packages) {
         setRunning(true);
-        statusView.setText("Vérification root...");
+        statusView.setText("Activation des paquets...");
         executor.execute(() -> {
             RootCommands.Result root = RootCommands.checkRoot();
             if (!root.success) {
                 mainHandler.post(() -> {
+                    rootAuthorized = false;
+                    rootView.setText("Root : non autorisé");
                     setRunning(false);
                     statusView.setText("Root indisponible : " + root.output);
                 });
@@ -401,6 +476,7 @@ public class MainActivity extends Activity {
         enableButton.setEnabled(!value);
         defaultButton.setEnabled(!value);
         disabledPackagesButton.setEnabled(!value);
+        rootButton.setEnabled(!value);
         listView.setEnabled(!value);
     }
 

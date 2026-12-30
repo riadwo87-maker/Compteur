@@ -42,11 +42,10 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Utilisation
 
-1. Ouvrir l’application et autoriser root si demandé.
-2. Toucher **Actualiser** pour lire les états.
-3. Sélectionner les composants à réparer, puis **Activer** ou **État par défaut**.
-4. Confirmer l’action dans la dialogue.
-5. Pour les paquets désactivés, ouvrir **Applications désactivées**, cocher les paquets, puis confirmer.
+1. Ouvrir l’application : la liste des composants s’affiche sans root.
+2. Cocher les éléments à réparer, puis toucher **Autoriser root** et accepter la demande.
+3. Choisir **Activer les cochés** ou **Rendre par défaut**, puis confirmer.
+4. Pour les paquets désactivés, ouvrir **Applications désactivées**, cocher les paquets, puis confirmer.
 
 ## Sauvegardes
 
