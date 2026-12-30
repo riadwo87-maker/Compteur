@@ -14,6 +14,7 @@ import android.widget.Toast;
 public final class MainActivity extends Activity {
     private TextView statusText;
     private Button permissionButton;
+    private int pendingPercent = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,7 +31,13 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        updatePermissionState();
+        if (Settings.System.canWrite(this) && pendingPercent >= 0) {
+            int percent = pendingPercent;
+            pendingPercent = -1;
+            applyBrightness(percent);
+        } else {
+            updatePermissionState();
+        }
     }
 
     private void updatePermissionState() {
@@ -45,26 +52,48 @@ public final class MainActivity extends Activity {
 
     private void setBrightness(int percent) {
         if (!Settings.System.canWrite(this)) {
+            pendingPercent = percent;
+            statusText.setText(R.string.permission_required);
+            Toast.makeText(this, R.string.permission_required, Toast.LENGTH_LONG).show();
             openWriteSettings();
             return;
         }
-        boolean modeUpdated = Settings.System.putInt(
-                getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
-                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
-        );
-        boolean brightnessUpdated = Settings.System.putInt(
-                getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS,
-                BrightnessUtils.percentToSystem(percent)
-        );
-        if (modeUpdated && brightnessUpdated) {
-            statusText.setText(getString(R.string.brightness_updated, percent));
-            Toast.makeText(this, getString(R.string.brightness_updated, percent), Toast.LENGTH_SHORT).show();
-            BrightnessTileService.refresh(this);
-        } else {
-            statusText.setText(R.string.brightness_error);
+        applyBrightness(percent);
+    }
+
+    private void applyBrightness(int percent) {
+        try {
+            int systemValue = BrightnessUtils.percentToSystem(percent);
+            boolean modeUpdated = Settings.System.putInt(
+                    getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS_MODE,
+                    Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+            );
+            boolean brightnessUpdated = Settings.System.putInt(
+                    getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS,
+                    systemValue
+            );
+            int actualValue = Settings.System.getInt(
+                    getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS,
+                    -1
+            );
+            if (modeUpdated && brightnessUpdated && actualValue == systemValue) {
+                statusText.setText(getString(R.string.brightness_updated, percent));
+                Toast.makeText(this, getString(R.string.brightness_updated, percent), Toast.LENGTH_SHORT).show();
+                BrightnessTileService.refresh(this);
+            } else {
+                showBrightnessError();
+            }
+        } catch (SecurityException exception) {
+            showBrightnessError();
         }
+    }
+
+    private void showBrightnessError() {
+        statusText.setText(R.string.brightness_error);
+        Toast.makeText(this, R.string.brightness_error, Toast.LENGTH_LONG).show();
     }
 
     private int currentPercent() {
