@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luminosité</string>
+    <string name="tile_label">Luminosité</string>
+    <string name="tile_percentage">Luminosité : %1$d %%</string>
+    <string name="tile_subtitle">Appuie pour changer</string>
+    <string name="tile_subtitle_permission">Autorisation requise</string>
+    <string name="current_brightness">Luminosité actuelle : %1$d %%</string>
+    <string name="permission_required">Autorisez la modification des réglages système pour régler la luminosité.</string>
+    <string name="grant_permission">Autoriser la modification</string>
+    <string name="brightness_50">50 %</string>
+    <string name="brightness_75">75 %</string>
+    <string name="brightness_100">100 %</string>
+    <string name="brightness_updated">Luminosité réglée à %1$d %%</string>
+    <string name="brightness_error">Impossible de modifier la luminosité.</string>
+    <string name="network_tile_label">Réseau</string>
+    <string name="network_5g">5G</string>
+    <string name="network_4g">4G</string>
+    <string name="network_changed_to">Mode réseau : %1$s</string>
+    <string name="refresh_rate_tile_label">Fréquence</string>
+    <string name="refresh_rate_value">%1$d Hz</string>
+    <string name="refresh_rate_changed_to">Fréquence : %1$d Hz</string>
+    <string name="fps_tile_label">FPS</string>
+    <string name="tile_subtitle_enabled">Activé</string>
+    <string name="tile_subtitle_disabled">Désactivé</string>
+    <string name="show_refresh_rate_enabled">Affichage de la fréquence activé</string>
+    <string name="show_refresh_rate_disabled">Affichage de la fréquence désactivé</string>
+</resources>
