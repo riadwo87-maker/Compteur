@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luminosité</string>
+    <string name="tile_label">Luminosité</string>
+    <string name="tile_label_value">Luminosité %1$d %%</string>
+    <string name="tile_subtitle_value">Niveau actuel : %1$d %%</string>
+    <string name="tile_subtitle_permission">Autorisation requise</string>
+    <string name="current_brightness">Luminosité actuelle : %1$d %%</string>
+    <string name="permission_required">Autorisez la modification des réglages système pour régler la luminosité.</string>
+    <string name="grant_permission">Autoriser la modification</string>
+    <string name="brightness_50">50 %</string>
+    <string name="brightness_75">75 %</string>
+    <string name="brightness_100">100 %</string>
+    <string name="brightness_updated">Luminosité réglée à %1$d %%</string>
+    <string name="brightness_error">Impossible de modifier la luminosité.</string>
+</resources>

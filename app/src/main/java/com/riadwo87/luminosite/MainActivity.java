@@ -1,0 +1,90 @@
+package com.riadwo87.luminosite;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+public final class MainActivity extends Activity {
+    private TextView statusText;
+    private Button permissionButton;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        statusText = findViewById(R.id.status_text);
+        permissionButton = findViewById(R.id.permission_button);
+        findViewById(R.id.brightness_50).setOnClickListener(view -> setBrightness(50));
+        findViewById(R.id.brightness_75).setOnClickListener(view -> setBrightness(75));
+        findViewById(R.id.brightness_100).setOnClickListener(view -> setBrightness(100));
+        permissionButton.setOnClickListener(view -> openWriteSettings());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updatePermissionState();
+    }
+
+    private void updatePermissionState() {
+        boolean canWrite = Settings.System.canWrite(this);
+        permissionButton.setVisibility(canWrite ? View.GONE : View.VISIBLE);
+        if (canWrite) {
+            statusText.setText(getString(R.string.current_brightness, currentPercent()));
+        } else {
+            statusText.setText(R.string.permission_required);
+        }
+    }
+
+    private void setBrightness(int percent) {
+        if (!Settings.System.canWrite(this)) {
+            openWriteSettings();
+            return;
+        }
+        boolean modeUpdated = Settings.System.putInt(
+                getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS_MODE,
+                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+        );
+        boolean brightnessUpdated = Settings.System.putInt(
+                getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS,
+                BrightnessUtils.percentToSystem(percent)
+        );
+        if (modeUpdated && brightnessUpdated) {
+            statusText.setText(getString(R.string.brightness_updated, percent));
+            Toast.makeText(this, getString(R.string.brightness_updated, percent), Toast.LENGTH_SHORT).show();
+            BrightnessTileService.refresh(this);
+        } else {
+            statusText.setText(R.string.brightness_error);
+        }
+    }
+
+    private int currentPercent() {
+        int value = Settings.System.getInt(
+                getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS,
+                BrightnessUtils.percentToSystem(50)
+        );
+        return BrightnessUtils.systemToPercent(value);
+    }
+
+    private void openWriteSettings() {
+        Intent intent = new Intent(
+                Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                Uri.parse("package:" + getPackageName())
+        );
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException exception) {
+            startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS));
+        }
+    }
+}
