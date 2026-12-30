@@ -50,4 +50,20 @@ public final class BrightnessUtils {
         gamma = Math.max(0f, Math.min(1f, gamma));
         return Math.round(gamma * 100f);
     }
+
+    public static int nextPercent(int currentPercent) {
+        if (currentPercent < 0 || currentPercent > 100) {
+            throw new IllegalArgumentException("Percentage must be between 0 and 100");
+        }
+        if (currentPercent < 50) {
+            return 50;
+        }
+        if (currentPercent < 75) {
+            return 75;
+        }
+        if (currentPercent < 100) {
+            return 100;
+        }
+        return 50;
+    }
 }

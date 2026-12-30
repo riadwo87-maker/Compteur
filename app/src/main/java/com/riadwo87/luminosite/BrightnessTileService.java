@@ -1,32 +1,51 @@
 package com.riadwo87.luminosite;
 
-import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
+import android.widget.Toast;
 
 public final class BrightnessTileService extends TileService {
+    private boolean brightnessChangeInProgress;
+
     @Override
     public void onClick() {
         super.onClick();
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            PendingIntent pendingIntent = PendingIntent.getActivity(
-                    this,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-            );
-            startActivityAndCollapse(pendingIntent);
-        } else {
-            startActivity(intent);
+        if (brightnessChangeInProgress) {
+            return;
         }
+        int nextPercent = BrightnessUtils.nextPercent(currentPercent());
+        int systemValue = BrightnessUtils.percentToSystem(nextPercent);
+        if (Settings.System.canWrite(this) && setBrightnessWithSystem(systemValue)) {
+            updateTile();
+            return;
+        }
+        brightnessChangeInProgress = true;
+        new Thread(() -> {
+            boolean updated = false;
+            try {
+                updated = RootUtils.setBrightness(systemValue) && isBrightnessActual(systemValue);
+            } catch (SecurityException exception) {
+                updated = false;
+            }
+            boolean finalUpdated = updated;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                brightnessChangeInProgress = false;
+                updateTile();
+                if (!finalUpdated) {
+                    int message = Settings.System.canWrite(this)
+                            ? R.string.brightness_error
+                            : R.string.permission_required;
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
     }
 
     @Override
@@ -46,6 +65,33 @@ public final class BrightnessTileService extends TileService {
                 context,
                 new ComponentName(context, BrightnessTileService.class)
         );
+    }
+
+    private boolean setBrightnessWithSystem(int systemValue) {
+        try {
+            boolean modeUpdated = Settings.System.putInt(
+                    getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS_MODE,
+                    Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL
+            );
+            boolean brightnessUpdated = Settings.System.putInt(
+                    getContentResolver(),
+                    Settings.System.SCREEN_BRIGHTNESS,
+                    systemValue
+            );
+            return modeUpdated && brightnessUpdated && isBrightnessActual(systemValue);
+        } catch (SecurityException exception) {
+            return false;
+        }
+    }
+
+    private boolean isBrightnessActual(int systemValue) {
+        int actualValue = Settings.System.getInt(
+                getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS,
+                -1
+        );
+        return actualValue == systemValue;
     }
 
     private void updateTile() {
