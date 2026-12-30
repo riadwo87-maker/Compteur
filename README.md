@@ -8,7 +8,7 @@ Le tile affiche le pourcentage actuel directement dans son icône. Un clic dessu
 
 ### Installation
 
-1. Installer `artifacts/luminosite-android16-debug.apk` sur le téléphone.
+1. Installer `artifacts/luminosite-android16-v1.1.apk` sur le téléphone.
 2. Ouvrir l’application **Luminosité** et autoriser la modification des réglages système.
 3. Ajouter le tile **Luminosité** depuis les paramètres rapides Android.
 
