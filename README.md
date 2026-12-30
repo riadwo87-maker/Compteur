@@ -4,7 +4,7 @@
 
 Application Android 16 (API 36) avec un tile Quick Settings pour régler la luminosité à 50 %, 75 % ou 100 %.
 
-Le tile affiche l’icône et le pourcentage actuel. Un clic dessus fait défiler les niveaux **50 % → 75 % → 100 % → 50 %**.
+Le tile affiche le pourcentage actuel directement dans son icône. Un clic dessus fait défiler les niveaux **50 % → 75 % → 100 % → 50 %**.
 
 ### Installation
 

@@ -22,7 +22,7 @@
         <service
             android:name=".BrightnessTileService"
             android:exported="true"
-            android:icon="@drawable/ic_tile_luminosity"
+            android:icon="@drawable/ic_tile_percentage"
             android:label="@string/tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
