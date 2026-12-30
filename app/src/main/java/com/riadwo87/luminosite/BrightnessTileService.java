@@ -30,6 +30,12 @@ public final class BrightnessTileService extends TileService {
     }
 
     @Override
+    public void onTileAdded() {
+        super.onTileAdded();
+        updateTile();
+    }
+
+    @Override
     public void onStartListening() {
         super.onStartListening();
         updateTile();
@@ -51,12 +57,10 @@ public final class BrightnessTileService extends TileService {
         int percent = currentPercent();
         tile.setIcon(Icon.createWithResource(this, R.drawable.ic_tile_luminosity));
         tile.setState(canWrite ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setLabel(canWrite
-                ? getString(R.string.tile_label_value, percent)
-                : getString(R.string.tile_label));
+        tile.setLabel(getString(R.string.tile_percentage, percent));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.setSubtitle(canWrite
-                    ? getString(R.string.tile_subtitle_value, percent)
+                    ? getString(R.string.tile_subtitle)
                     : getString(R.string.tile_subtitle_permission));
         }
         tile.updateTile();

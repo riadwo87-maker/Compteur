@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Luminosité</string>
     <string name="tile_label">Luminosité</string>
-    <string name="tile_label_value">Luminosité %1$d %%</string>
-    <string name="tile_subtitle_value">Niveau actuel : %1$d %%</string>
+    <string name="tile_percentage">%1$d %%</string>
+    <string name="tile_subtitle">Luminosité</string>
     <string name="tile_subtitle_permission">Autorisation requise</string>
     <string name="current_brightness">Luminosité actuelle : %1$d %%</string>
     <string name="permission_required">Autorisez la modification des réglages système pour régler la luminosité.</string>
