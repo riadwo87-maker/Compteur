@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
         if (Settings.System.canWrite(this) && pendingPercent >= 0) {
             int percent = pendingPercent;
             pendingPercent = -1;
-            applyBrightness(percent);
+            setBrightness(percent);
         } else {
             updatePermissionState();
         }
@@ -51,19 +51,16 @@ public final class MainActivity extends Activity {
     }
 
     private void setBrightness(int percent) {
-        if (!Settings.System.canWrite(this)) {
-            pendingPercent = percent;
-            statusText.setText(R.string.permission_required);
-            Toast.makeText(this, R.string.permission_required, Toast.LENGTH_LONG).show();
-            openWriteSettings();
+        int systemValue = BrightnessUtils.percentToSystem(percent);
+        if (Settings.System.canWrite(this) && applyBrightnessWithSystem(systemValue)) {
+            showBrightnessUpdated(percent);
             return;
         }
-        applyBrightness(percent);
+        applyBrightnessWithRoot(systemValue, percent);
     }
 
-    private void applyBrightness(int percent) {
+    private boolean applyBrightnessWithSystem(int systemValue) {
         try {
-            int systemValue = BrightnessUtils.percentToSystem(percent);
             boolean modeUpdated = Settings.System.putInt(
                     getContentResolver(),
                     Settings.System.SCREEN_BRIGHTNESS_MODE,
@@ -74,21 +71,43 @@ public final class MainActivity extends Activity {
                     Settings.System.SCREEN_BRIGHTNESS,
                     systemValue
             );
-            int actualValue = Settings.System.getInt(
-                    getContentResolver(),
-                    Settings.System.SCREEN_BRIGHTNESS,
-                    -1
-            );
-            if (modeUpdated && brightnessUpdated && actualValue == systemValue) {
-                statusText.setText(getString(R.string.brightness_updated, percent));
-                Toast.makeText(this, getString(R.string.brightness_updated, percent), Toast.LENGTH_SHORT).show();
-                BrightnessTileService.refresh(this);
-            } else {
-                showBrightnessError();
-            }
+            return modeUpdated && brightnessUpdated && isBrightnessActual(systemValue);
         } catch (SecurityException exception) {
-            showBrightnessError();
+            return false;
         }
+    }
+
+    private void applyBrightnessWithRoot(int systemValue, int percent) {
+        new Thread(() -> {
+            boolean updated = RootUtils.setBrightness(systemValue) && isBrightnessActual(systemValue);
+            runOnUiThread(() -> {
+                if (updated) {
+                    showBrightnessUpdated(percent);
+                } else if (!Settings.System.canWrite(this)) {
+                    pendingPercent = percent;
+                    statusText.setText(R.string.permission_required);
+                    Toast.makeText(this, R.string.permission_required, Toast.LENGTH_LONG).show();
+                    openWriteSettings();
+                } else {
+                    showBrightnessError();
+                }
+            });
+        }).start();
+    }
+
+    private boolean isBrightnessActual(int systemValue) {
+        int actualValue = Settings.System.getInt(
+                getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS,
+                -1
+        );
+        return actualValue == systemValue;
+    }
+
+    private void showBrightnessUpdated(int percent) {
+        statusText.setText(getString(R.string.brightness_updated, percent));
+        Toast.makeText(this, getString(R.string.brightness_updated, percent), Toast.LENGTH_SHORT).show();
+        BrightnessTileService.refresh(this);
     }
 
     private void showBrightnessError() {
