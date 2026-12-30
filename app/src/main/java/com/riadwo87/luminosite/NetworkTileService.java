@@ -24,15 +24,26 @@ public final class NetworkTileService extends TileService {
         String target = current.equals(getString(R.string.network_5g))
                 ? getString(R.string.network_4g)
                 : getString(R.string.network_5g);
-        String value = target.equals(getString(R.string.network_5g)) ? "22" : "9";
+        boolean enable5g = target.equals(getString(R.string.network_5g));
+        long mask = enable5g ? 840583L : 316295L;
+        String value = enable5g ? "22" : "9";
         changeInProgress = true;
         new Thread(() -> {
-            boolean success = RootUtils.execute(
-                    "settings put global preferred_network_mode " + value
-            );
+            RootUtils.execute("service call phone 108 i32 0 i32 0 i64 " + mask);
+            RootUtils.execute("settings put global preferred_network_mode " + value);
+            RootUtils.execute("settings put global preferred_network_mode1 " + value);
+            boolean interrupted = false;
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException exception) {
+                interrupted = true;
+                Thread.currentThread().interrupt();
+            }
+            boolean success = !interrupted && isNetworkType(target);
+            boolean finalSuccess = success;
             new Handler(Looper.getMainLooper()).post(() -> {
                 changeInProgress = false;
-                if (success) {
+                if (finalSuccess) {
                     getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                             .edit()
                             .putString(KEY_LABEL, target)
@@ -94,6 +105,23 @@ public final class NetworkTileService extends TileService {
         } catch (SecurityException exception) {
             return getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .getString(KEY_LABEL, getString(R.string.network_4g));
+        }
+    }
+
+    private boolean isNetworkType(String target) {
+        try {
+            TelephonyManager manager = (TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+            int type = manager.getDataNetworkType();
+            if (target.equals(getString(R.string.network_5g))) {
+                return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        && type == TelephonyManager.NETWORK_TYPE_NR;
+            }
+            return type == TelephonyManager.NETWORK_TYPE_LTE;
+        } catch (SecurityException exception) {
+            String expected = target.equals(getString(R.string.network_5g)) ? "22" : "9";
+            String global = RootUtils.getOutput("settings get global preferred_network_mode");
+            String global1 = RootUtils.getOutput("settings get global preferred_network_mode1");
+            return expected.equals(global) || expected.equals(global1);
         }
     }
 }

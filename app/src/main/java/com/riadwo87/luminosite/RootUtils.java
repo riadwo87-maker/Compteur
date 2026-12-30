@@ -1,6 +1,8 @@
 package com.riadwo87.luminosite;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.concurrent.TimeUnit;
 
 public final class RootUtils {
@@ -32,6 +34,34 @@ public final class RootUtils {
             }
             Thread.currentThread().interrupt();
             return false;
+        }
+    }
+
+    public static String getOutput(String command) {
+        Process process = null;
+        try {
+            process = start(command);
+            if (!process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS) || process.exitValue() != 0) {
+                process.destroy();
+                return null;
+            }
+            StringBuilder output = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream()))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    output.append(line).append('\n');
+                }
+            }
+            return output.toString().trim();
+        } catch (IOException | SecurityException exception) {
+            return null;
+        } catch (InterruptedException exception) {
+            if (process != null) {
+                process.destroy();
+            }
+            Thread.currentThread().interrupt();
+            return null;
         }
     }
 
