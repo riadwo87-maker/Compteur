@@ -2,10 +2,6 @@ package com.riadwo87.luminosite;
 
 import android.content.ComponentName;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
 import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Handler;
@@ -105,7 +101,7 @@ public final class BrightnessTileService extends TileService {
         }
         boolean canWrite = Settings.System.canWrite(this);
         int percent = currentPercent();
-        tile.setIcon(Icon.createWithBitmap(createPercentageIcon(percent, canWrite)));
+        tile.setIcon(Icon.createWithBitmap(TileIconUtils.createTextIcon(percent + " %", canWrite)));
         tile.setState(canWrite ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.setLabel(getString(R.string.tile_percentage, percent));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -114,27 +110,6 @@ public final class BrightnessTileService extends TileService {
                     : getString(R.string.tile_subtitle_permission));
         }
         tile.updateTile();
-    }
-
-    private Bitmap createPercentageIcon(int percent, boolean active) {
-        int size = 192;
-        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(active ? Color.WHITE : Color.DKGRAY);
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(80f);
-        paint.setFakeBoldText(true);
-        String text = percent + " %";
-        float maxWidth = size * 0.92f;
-        float textWidth = paint.measureText(text);
-        if (textWidth > maxWidth) {
-            paint.setTextSize(paint.getTextSize() * maxWidth / textWidth);
-        }
-        float x = size / 2f;
-        float y = size / 2f - (paint.ascent() + paint.descent()) / 2f;
-        canvas.drawText(text, x, y, paint);
-        return bitmap;
     }
 
     private int currentPercent() {

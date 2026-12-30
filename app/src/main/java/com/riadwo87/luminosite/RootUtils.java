@@ -12,6 +12,10 @@ public final class RootUtils {
     public static boolean setBrightness(int systemValue) {
         String command = "settings put system screen_brightness_mode 0 && "
                 + "settings put system screen_brightness " + systemValue;
+        return execute(command);
+    }
+
+    public static boolean execute(String command) {
         Process process = null;
         try {
             process = start(command);
