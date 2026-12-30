@@ -117,17 +117,23 @@ public final class BrightnessTileService extends TileService {
     }
 
     private Bitmap createPercentageIcon(int percent, boolean active) {
-        int size = 128;
+        int size = 192;
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setColor(active ? Color.WHITE : Color.DKGRAY);
         paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(32f);
+        paint.setTextSize(80f);
         paint.setFakeBoldText(true);
+        String text = percent + " %";
+        float maxWidth = size * 0.92f;
+        float textWidth = paint.measureText(text);
+        if (textWidth > maxWidth) {
+            paint.setTextSize(paint.getTextSize() * maxWidth / textWidth);
+        }
         float x = size / 2f;
         float y = size / 2f - (paint.ascent() + paint.descent()) / 2f;
-        canvas.drawText(percent + " %", x, y, paint);
+        canvas.drawText(text, x, y, paint);
         return bitmap;
     }
 
